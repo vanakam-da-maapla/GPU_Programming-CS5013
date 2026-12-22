@@ -1,60 +1,43 @@
-# GPU Programming
+# CUDA Kernel Optimization: Warp Specialization on NVIDIA GPUs
 
-This repository contains assignments, implementations, and a final project developed as part of the **GPU Programming (CS5013)** course at IIT Hyderabad.
+When does splitting a thread block into "data loading" warps and "compute" warps actually make a kernel faster? This repository tests that on PolyBench kernels, using Nsight Compute to explain the results.
 
-The repository focuses on GPU computing using NVIDIA CUDA, exploring parallel algorithms, numerical computations, and GPU performance optimization.
+Coursework for **CS5013: GPU Programming**, IIT Hyderabad.
 
-## Repository Structure
+## Highlights
+| Kernel (FP32 unless noted) | Result | GPU |
+|---|---|---|
+| Jacobi 2D, pointer swapping | ~2x over baseline at 8192 | RTX 5060 Ti |
+| GEMM, shared-memory tiling | 4.8x over baseline at 8192 | RTX 5060 Ti |
+| MVT, warp specialization (matrix + vector) | up to ~1.5x over baseline | RTX 5050 |
 
-```text
-GPU_Programming/
-│
-├── assignments/
-│   └── Course assignments and implementations
-│
-├── project/
-│   ├── GEMM_FP32_Nsight_Compute_Reports/
-│   ├── JACOBI2D_FP32_Nsight_Compute_Reports/
-│   ├── Polybench_GEMM_FP32/
-│   ├── Polybench_GEMM_FP64/
-│   ├── Polybench_GEMM_TENSOR/
-│   ├── Polybench_JACOBI2D_FP32/
-│   ├── Polybench_MVT_FP32/
-│   └── PROJECT_REPORT.pdf
-│
-└── README.md
+**Key finding:** warp specialization is not automatically faster. For GEMM and Jacobi 2D it trailed the simpler alternative. In GEMM FP32 and Jacobi 2D, the report links this to loader warps waiting idle while data was already served from L2 cache.
+
+## Team and contributions
+| Kernel | Author(s), as listed in the report |
+|---|---|
+| GEMM FP32 | M A Muneeb |
+| GEMM Tensor Core | Shanmugavignesh |
+| MVT | Shanmugavignesh, Chandramauli Agrawal |
+| Jacobi 2D | M A Muneeb, Shanmugavignesh |
+
+## Contents
+- [`project/`](project/): kernels, benchmark scripts, CSV results, Nsight reports
+- [`project/PROJECT_REPORT.pdf`](project/PROJECT_REPORT.pdf): full analysis
+
+## Assignments
+| # | Topic | What it covers | Concepts |
+|---|---|---|---|
+| 0 | [CUDA basics](assignments/assignment_0_simple_cuda/) | Hello World and array squaring kernels | Kernel launch |
+| 1 | [Matrix multiply and transpose](assignments/assignment_1_matrix_mul/) | 1D and 2D launches, then tiled versions; includes a report on block configurations | Thread blocks, shared memory, tiling |
+| 2 | [Parallel radix sort](assignments/assignment_2_sorting/) | 4-bit digit passes: histogram, prefix sum, reorder | Atomics, prefix sums, shared memory |
+| 3 | [Breadth-first search on a k-NN graph](assignments/assignment_3%28BFS%29/) | Baseline, CUDA Streams and CUDA Graphs variants (only the instructions are in the repo at present) | Concurrency, task graphs |
+
+## Run
+Needs an NVIDIA GPU, CUDA Toolkit and `nvcc`. Set `-arch` in the Makefile to match your GPU (GEMM FP32 uses `sm_120`).
+```bash
+cd project/Polybench_GEMM_FP32
+chmod +x run.sh && ./run.sh
 ```
 
-## Final Project
-
-The project explores GPU implementations and performance analysis of computational kernels, including:
-
-- **GEMM:** General Matrix Multiplication using FP32, FP64, and Tensor Core implementations.
-- **Jacobi 2D:** GPU implementation of the 2D Jacobi iterative stencil computation.
-- **MVT:** Matrix Vector Transpose computation.
-- **Performance Analysis:** Profiling and analysis using NVIDIA Nsight Compute.
-
-The project includes CUDA implementations, PolyBench GPU-related code, profiling reports, and the final project report.
-
-## Requirements
-
-- NVIDIA GPU with CUDA support
-- NVIDIA CUDA Toolkit
-- CUDA compiler (`nvcc`)
-- NVIDIA Nsight Compute (for performance profiling)
-
-## References
-
-- [NVIDIA CUDA Documentation](https://docs.nvidia.com/cuda/)
-- [NVIDIA Thrust Library](https://docs.nvidia.com/cuda/archive/12.2.1/thrust/index.html)
-- [PolyBench](https://github.com/cavazos-lab/PolyBench-ACC)
-
-## Course
-
-**Course:** GPU Programming  
-**Course Code:** CS5013  
-**Institution:** Indian Institute of Technology Hyderabad (IITH)
-
----
-
-*This repository serves as a collection of GPU programming assignments and project work focused on parallel computing and performance optimization.*
+**Skills:** CUDA, shared-memory tiling, warp specialization, Tensor Cores, Nsight Compute profiling
